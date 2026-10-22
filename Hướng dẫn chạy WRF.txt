@@ -1,0 +1,896 @@
+C:\Users\WINDOWS>ssh
+
+sinhvien@hpc.meteo.edu.vn's password:
+Last login: Wed Oct  7 15:31:00 2026 from 101.96.114.20
+-bash-4.2$ mkdir fahdtrqaz_K68
+-bash-4.2$ pwd
+/work/users/sinhvien
+-bash-4.2$ cd /work/users/sinhvien/fahdtrqaz_K68
+-bash-4.2$ mkdir model
+-bash-4.2$ cd model
+-bash-4.2$ mkdir WPS WRF Data
+-bash-4.2$ ls
+WPS WRF Data
+-bash-4.2$ cd WPS
+-bash-4.2$ ln -sf /work/users/sinhvien/thaohp/wps-v4.3/* .
+-bash-4.2$ ls -lh
+geogrid.exe
+ungrib.exe
+metgrid.exe
+link_grib.csh
+namelist.wps
+...
+-bash-4.2$ unlink namelist.wps
+-bash-4.2$ cp /work/users/sinhvien/fahdtrqaz_K68/namelist.wps .
+-bash-4.2$ cp ungrib/Variable_Tables/Vtable.GFS .
+-bash-4.2$ mv Vtable.GFS Vtable
+-bash-4.2$ ls -lh
+geogrid.exe
+ungrib.exe
+metgrid.exe
+link_grib.csh
+namelist.wps
+Vtable
+-bash-4.2$ cd /work/users/sinhvien/fahdtrqaz_K68/model/WRF
+-bash-4.2$ ln -sf /work/users/duydm/model/WRF-4.3.3/run/* .
+-bash-4.2$ unlink namelist.input
+-bash-4.2$ cp /work/users/duydm/model/WRF-4.3.3/run/namelist.input* .
+
+-bash-4.2$ vi load_thu_vien3.sh
+            'module purge
+             module load grads netcdf/4.3.3.1_gnu_64 jasper/1.900.1_gnu_64 libpng/1.6.2_gnu_64 mvapich2/2.3a_hydra_gnu_64 slurm/17.11.3-2 ImageMagick/6.9.2-3_gnu_64 hdf5/1.8.15p1_gnu_64 proj/6.2.1_gnu_64'
+          esc + :wq     !thoat fortran
+
+-bash-4.2$ source load_thu_vien3.sh
+-bash-4.2$ module list
+Currently Loaded Modulefiles:
+  1) grads/2.2.0_gnu_64           4) libpng/1.6.2_gnu_64          7) ImageMagick/6.9.2-3_gnu_64
+  2) netcdf/4.3.3.1_gnu_64        5) mvapich2/2.3a_hydra_gnu_64   8) hdf5/1.8.15p1_gnu_64
+  3) jasper/1.900.1_gnu_64        6) slurm/17.11.3-2              9) proj/6.2.1_gnu_64
+
+-bash-4.2$ vi namelist.wps
+ 
+`&share
+ wrf_core             = 'ARW',
+ max_dom              = 3,
+ start_date           = '2025-12-09_06:00:00', '2025-12-09_06:00:00', '2025-12-09_06:00:00'
+ end_date             = '2025-12-10_06:00:00','2025-12-10_06:00:00', '2025-12-10_06:00:00'
+ interval_seconds     = 21600
+/
+
+&geogrid
+ parent_id            =   1, 1, 2
+ parent_grid_ratio =   1, 3, 3,
+ i_parent_start       = 1, 19, 86
+ j_parent_start       = 1, 93, 71
+ e_we                 = 126, 181, 103
+ e_sn                 = 144, 133, 76
+ geog_data_res        = 'default'
+ dx                   = 12000
+ dy                   = 12000
+ map_proj = 'mercator',
+ ref_lat              = 21.008
+ ref_lon              = 105.834
+ truelat1             = 21.169
+ truelat2             = 21.169
+ pole_lat             = 90
+ stand_lon            = 105.834
+ geog_data_path = '/work/users/hoadnq/WRF_LETKF/WRF-LETKF/model/WPS/WPS_GEOG'
+/
+
+&ungrib
+ out_format           = 'WPS'
+ prefix               = 'FILE'
+/
+
+&metgrid
+ fg_name              = 'FILE'
+/
+
+esc + :wq`
+
+-bash-4.2$ ./geogrid.exe
+Parsed 49 entries in GEOGRID.TBL
+Processing domain 1 of 3
+  Processing XLAT and XLONG
+  Processing MAPFAC
+...
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!  Successful completion of geogrid.        !
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+-bash-4.2$ cd /work/users/sinhvien/fahdtrqaz_K68
+-bash-4.2$ vi gdex-download.py
+
+`#!/usr/bin/env python
+"""
+Python script to download selected files from gdex.ucar.edu.
+After you save the file, don't forget to make it executable
+i.e. - "chmod 755 <name_of_script>"
+"""
+import sys, os
+from urllib.request import build_opener
+
+opener = build_opener()
+
+filelist = [
+  'https://osdf-director.osg-htc.org/ncar/gdex/d084001/2025/20251209/gfs.0p25.2025120906.f000.grib2',
+  'https://osdf-director.osg-htc.org/ncar/gdex/d084001/2025/20251209/gfs.0p25.2025120906.f006.grib2',
+  'https://osdf-director.osg-htc.org/ncar/gdex/d084001/2025/20251209/gfs.0p25.2025120906.f012.grib2',
+  'https://osdf-director.osg-htc.org/ncar/gdex/d084001/2025/20251209/gfs.0p25.2025120906.f018.grib2',
+  'https://osdf-director.osg-htc.org/ncar/gdex/d084001/2025/20251209/gfs.0p25.2025120906.f024.grib2'
+
+]
+
+for file in filelist:
+    ofile = os.path.basename(file)
+    sys.stdout.write("downloading " + ofile + " ... ")
+    sys.stdout.flush()
+    infile = opener.open(file)
+    outfile = open(ofile, "wb")
+    outfile.write(infile.read())
+    outfile.close()
+    sys.stdout.write("done\n")`
+
+-bash-4.2$ python3 gdex-download.py
+
+downloading gfs.0p25.2025120906.f000.grib2 ...done
+downloading gfs.0p25.2025120906.f006.grib2 ... done
+downloading gfs.0p25.2025120906.f012.grib2 ... done
+downloading gfs.0p25.2025120906.f018.grib2 ... done
+downloading gfs.0p25.2025120906.f024.grib2 ... done
+
+-bash-4.2$ ls -lh /work/users/sinhvien/fahdtrqaz_K68/gfs.0p25.2025120906.f*.grib2
+
+-bash-4.2$ cp /work/users/sinhvien/fahdtrqaz_K68/gfs.0p25.2025120906.f*.grib2 \
+> /work/users/sinhvien/fahdtrqaz_K68/model/Data/
+-bash-4.2$ ls -lh /work/users/sinhvien/fahdtrqaz_K68/model/Data/
+total 2.5G
+
+-bash-4.2$ cd /work/users/sinhvien/fahdtrqaz_K68/model/WPS
+-bash-4.2$ rm -f GRIBFILE.*
+-bash-4.2$ ./link_grib.csh ../Data/gfs.0p25.2025120906.f*.grib2
+-bash-4.2$ ls -lh GRIBFILE.*
+lrwxrwxrwx 1 sinhvien sinhvien 38 Oct 14 20:32 GRIBFILE.AAA -> ../Data/gfs.0p25.2025120906.f000.grib2
+lrwxrwxrwx 1 sinhvien sinhvien 38 Oct 14 20:32 GRIBFILE.AAB -> ../Data/gfs.0p25.2025120906.f006.grib2
+lrwxrwxrwx 1 sinhvien sinhvien 38 Oct 14 20:32 GRIBFILE.AAC -> ../Data/gfs.0p25.2025120906.f012.grib2
+lrwxrwxrwx 1 sinhvien sinhvien 38 Oct 14 20:32 GRIBFILE.AAD -> ../Data/gfs.0p25.2025120906.f018.grib2
+lrwxrwxrwx 1 sinhvien sinhvien 38 Oct 14 20:32 GRIBFILE.AAE -> ../Data/gfs.0p25.2025120906.f024.grib2
+-bash-4.2$ cp ungrib/Variable_Tables/Vtable.GFS Vtable
+-bash-4.2$ ls -lh Vtable
+
+-bash-4.2$ ./ungrib.exe
+
+*** Starting program ungrib.exe ***
+Start_date =  2025-12-10_06:00:00 ,      End_date = 2025-12-10_06:00:00
+output format is WPS
+Path to intermediate files is ./
+
+###############################################################################
+
+Inventory for date = 2025-12-10 06:00:00
+
+PRES   TT       UU       VV       RH       HGT      PSFC     PMSL     SM000010 SM010040 SM040100 SM100200 SM010200 ST000010 ST010040 ST040100 ST100200 ST010200 SEAICE   LANDSEA  LANDN    SOILHGT  SKINTEMP SNOW     SNOWH    UMAXW    VMAXW    PMAXW    PMAXWNN  TMAXW    HGTMAXW  UTROP    VTROP    PTROP    PTROPNN  TTROP    HGTTROP
+-------------------------------------------------------------------------------
+2013.0  O        O        O        O        O        O        X        O        O        O        O        O        O  
+
+...
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!  Successful completion of ungrib.   !
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+
+-bash-4.2$ ./metgrid.exe
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!  Successful completion of metgrid.  !
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+-bash-4.2$ ls
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ĐĂNG NHẬP LẠI
+
+C:\Users\WINDOWS>ssh sinhvien@hpc.meteo.edu.vn -p 5522
+sinhvien@hpc.meteo.edu.vn's password:
+Last login: Wed Oct 14 15:30:33 2026 from 118.70.185.198
+
+-bash-4.2$ ls
+-bash-4.2$ cd fahdtrqaz_K68
+-bash-4.2$ ls
+fahdtrqaz_K68  gdex-download.py  geog  gfs.0p25.2025120906.f024.grib2  load_thu_vien.sh  model  namelist.wps  wrf
+-bash-4.2$ cd model
+-bash-4.2$ ls
+Data  WPS  WRF
+-bash-4.2$ cd WRF
+-bash-4.2$ ls
+-bash-4.2$ vi namelist.input
+
+` &time_control
+ run_days                            = 0,
+ run_hours                           = 24,
+ run_minutes                         = 0,
+ run_seconds                         = 0,
+ start_year                          = 2025, 2025, 2025,
+ start_month                         = 12,   12,   12,
+ start_day                           = 09,   09,   09,
+ start_hour                          = 06,   06,   06,
+ end_year                            = 2025, 2025, 2025,
+ end_month                           = 12,   12,   12,
+ end_day                             = 10,   10,   10,
+ end_hour                            = 06,   06,   06,
+ interval_seconds                    = 21600
+ input_from_file                     = .true.,.true.,.true.,
+ history_interval                    = 360,  180,  60,
+ frames_per_outfile                  = 1, 1, 1,
+ restart                             = .false.,
+ restart_interval                    = 720,
+ io_form_history                     = 2
+ io_form_restart                     = 2
+ io_form_input                       = 2
+ io_form_boundary                    = 2
+ nwp_diagnostics                     = 1
+ /
+
+ &domains
+ time_step                           = 60,
+ time_step_fract_num                 = 0,
+ time_step_fract_den                 = 1,
+ max_dom                             = 3,
+ e_we                                = 126,    181,    103,
+ e_sn                                = 144,    133,    76,
+ e_vert                              = 51,     51,     51,
+ p_top_requested                     = 5000,
+ num_metgrid_levels                  = 34,
+ num_metgrid_soil_levels             = 4,
+ dx                                  = 12000,
+ dy                                  = 12000,
+ grid_id                             = 1,     2,    3,
+ parent_id                           = 1,     1,    2,
+ i_parent_start                      = 1,     19,   86,
+ j_parent_start                      = 1,     93,   71,
+ parent_grid_ratio                   = 1,     3,    3,
+ parent_time_step_ratio              = 1,     3,    3,
+ feedback                            = 1,
+ smooth_option                       = 0
+ /
+
+ &physics
+ mp_physics                          = 6,     6,     6,
+ cu_physics                          = 1,     0,     0,
+ ra_lw_physics                       = 1,     1,     1,
+ ra_sw_physics                       = 1,     1,     1,
+ radt                                                        = 16,    4,     1,
+ bl_pbl_physics                      = 1,     1,     1,
+ sf_sfclay_physics                   = 1,     1,     1,
+ sf_surface_physics                  = 1,     1,     1,
+ bldt                                = 0,     0,     0,
+ cudt                                = 5,     5,     5,
+ icloud                              = 1,
+ sf_urban_physics                    = 0,     0,     0,
+ hailcast_opt                                    = 0,     0,     1,
+ haildt                                                          = 0.,    0.,    0.,
+ /
+
+&fdda
+ /
+
+ &dynamics
+ hybrid_opt                          = 2,
+ w_damping                           = 0,
+ diff_opt                            = 1,
+ km_opt                              = 4,      4,      4,
+ diff_6th_opt                        = 0,      0,      0,
+ diff_6th_factor                     = 0.12,   0.12,   0.12,
+ base_temp                           = 290.
+ damp_opt                            = 0,
+ zdamp                               = 5000.,  5000.,
+ dampcoef                            = 0.2,    0.2,
+ khdif                               = 0,      0,
+ kvdif                               = 0,      0,
+ non_hydrostatic                     = .true., .true., .true.,
+ moist_adv_opt                       = 1,      1,
+ scalar_adv_opt                      = 1,      1,
+ gwd_opt                             = 1,      0,
+ /
+
+ &bdy_control
+ spec_bdy_width                      = 5,
+ specified                           = .true.
+ /
+
+ &grib2
+ /
+
+ &namelist_quilt
+ nio_tasks_per_group = 0,
+ nio_groups = 1,
+ /
+
+esc + :wq`
+
+"namelist.input" 100L, 3892C written
+-bash-4.2$ ln -sf ../WPS/met_em.d0* .
+-bash-4.2$ source load_thu_vien.sh
+-bash-4.2$ ls
+-bash-4.2$ vi load_thu_vien.sh
+
+`module purge
+module load grads netcdf/4.3.3.1_gnu_64 jasper/1.900.1_gnu_64 libpng/1.6.2_gnu_64 mvapich2/2.3a_hydra_gnu_64 slurm/17.11.3-2 ImageMagick/6.9.2-3_gnu_64 hdf5/1.8.15p1_gnu_64 proj/6.2.1_gnu_64`
+
+
+-bash-4.2$ source load_thu_vien.sh
+-bash-4.2$ ./real.exe
+ starting wrf task            0  of            1
+-bash-4.2$  tail rsl.out.0000
+
+Full level index =   49     Height = 19057.1 m      Thickness =  417.4 m
+Full level index =   50     Height = 19474.5 m      Thickness =  417.4 m
+Full level index =   51     Height = 19891.9 m      Thickness =  417.4 m
+d03 2025-12-09_06:00:00 No average surface temperature for use with inland lakes
+ Assume Noah LSM input
+d03 2025-12-09_06:00:00 forcing artificial silty clay loam at    7 points, out of   7650
+d03 2025-12-09_06:00:00 Timing for processing          1 s.
+d03 2025-12-09_06:00:00 Timing for output          2 s.
+d03 2025-12-09_06:00:00 Timing for loop #    1 =          3 s.
+d01 2025-12-10_06:00:00 real_em: SUCCESS COMPLETE REAL_EM INIT
+
+
+-bash-4.2$ ls -lh wrfinput_d0* wrfbdy_d01
+-rw-rw-r-- 1 sinhvien sinhvien  17M Oct 14 20:49 wrfbdy_d01
+-rw-rw-r-- 1 sinhvien sinhvien 278M Oct 14 20:49 wrfinput_d01
+-rw-rw-r-- 1 sinhvien sinhvien 284M Oct 14 20:49 wrfinput_d02
+-rw-rw-r-- 1 sinhvien sinhvien 263M Oct 14 20:49 wrfinput_d03
+
+
+-bash-4.2$ vi submit.sh
+
+`#!/bin/bash
+# Job name:
+#SBATCH --job-name=fahdtrqaz
+#SBATCH -n 8
+#SBATCH -N 1
+#SBATCH -o fahdtrqaz.out
+#SBATCH -e fahdtrqaz.err
+
+#SBATCH --time=48:00:00
+echo "running wrf"
+ulimit -s unlimited
+ulimit -l unlimited
+
+mpirun -np 8 ./wrf.exe`
+
+
+-bash-4.2$ module load slurm/17.11.3-2
+-bash-4.2$ sbatch submit.sh
+Submitted batch job 1402323
+
+-bash-4.2$ qstat -a
+login.meteo.edu.vn:
+                                                                               Req'd  Req'd   Elap
+Job id               Username Queue    Name                 SessID NDS   TSK   Memory Time Use S Time
+-------------------- -------- -------- -------------------- ------ ----- ----- ------ ----- - -----
+1402304              sinhvien workq    NN_2024_job          --         1     8     -- 48:00 R 06:45
+1402307              sinhvien workq    noname               --         1     2     -- 48:00 R 06:07
+1402310              sinhvien workq    hoahbh_28            --         1     4     -- 48:00 R 06:00
+1402313              hoadnq   workq    extend_cube          --         1    16     -- 28:00 R 05:28
+1402314              sinhvien workq    wrf_Nhung.K69        --         1     2     -- 72:00 R 05:50
+1402316              thuctd   workq    WRF.1999050100       --         3    60     -- 48:00 R 04:29
+1402318              hoadnq   workq    extend_cube          --         1    16     -- 28:00 R 05:28
+1402320              thuctd   workq    WRF.1999050700       --         3    60     -- 48:00 R 04:24
+1402321              thanhnx  workq    RFC.2000091600       --         3    60     -- 240:0 Q 00:00
+1402322              thanhnx  workq    RFC.2000091900       --         3    60     -- 240:0 Q 00:00
+1402323              sinhvien workq    fahdtrqaz            --         1     8     -- 48:00 Q 00:00
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+sinhvien@hpc.meteo.edu.vn's password:
+Last login: Thu Oct 15 13:25:03 2026 from 118.70.185.198
+-bash-4.2$ ls
+
+-bash-4.2$ cd fahdtrqaz_K68
+-bash-4.2$ ls
+
+-bash-4.2$ cd model
+-bash-4.2$ ls
+Data  WPS  WRF
+-bash-4.2$ cd WRF
+-bash-4.2$ ls
+
+check tiến độ
+
+-bash-4.2$  module load slurm/17.11.3-2
+-bash-4.2$ qstat -a
+
+login.meteo.edu.vn:
+                                                                               Req'd  Req'd   Elap
+Job id               Username Queue    Name                 SessID NDS   TSK   Memory Time Use S Time
+-------------------- -------- -------- -------------------- ------ ----- ----- ------ ----- - -----
+1402314              sinhvien workq    wrf_Nhung.K69        --         1     2     -- 72:00 R 21:31
+1402333              thuctd   workq    WRF.1999051900       --         3    60     -- 48:00 R 05:47
+1402338              sinhvien workq    NN_2024_job          --         1     8     -- 48:00 R 03:41
+1402339              thuctd   workq    WRF.1999051000       --         3    60     -- 48:00 R 02:24
+1402341              sinhvien workq    fahdtrqaz            --         1     8     -- 48:00 R 02:32
+1402342              thanhnx  workq    RFC.2000101600       --         3    60     -- 240:0 C 01:21
+1402343              thanhnx  workq    RFC.2000101900       --         3    60     -- 240:0 R 00:05
+1402344              thanhnx  workq    RFC.2000102200       --         3    60     -- 240:0 Q 00:00
+
+-bash-4.2$ tail rsl.out.0000
+Timing for main: time 2025-12-10_06:00:00 on domain   3:    1.52589 elapsed seconds
+Timing for Writing wrfout_d03_2025-12-10_06:00:00 for domain        3:    7.08136 elapsed seconds
+Timing for main: time 2025-12-10_06:00:00 on domain   2:   15.50117 elapsed seconds
+Timing for Writing wrfout_d02_2025-12-10_06:00:00 for domain        2:    8.92339 elapsed seconds
+Timing for main: time 2025-12-10_06:00:00 on domain   1:   42.20316 elapsed seconds
+Timing for Writing wrfout_d01_2025-12-10_06:00:00 for domain        1:    7.94813 elapsed seconds
+Timing for Writing restart for domain        1:   26.59684 elapsed seconds
+Timing for Writing restart for domain        2:   30.48164 elapsed seconds
+Timing for Writing restart for domain        3:   23.62536 elapsed seconds
+d01 2025-12-10_06:00:00 wrf: SUCCESS COMPLETE WRF
+
+-bash-4.2$ tail -n 30 rsl.error.0000     (kiểm tra lỗi - trường hợp không có lỗi sẽ hiển thị như này)
+Timing for main: time 2025-12-10_05:58:53 on domain   3:    1.49894 elapsed seconds
+Timing for main: time 2025-12-10_05:59:00 on domain   3:    0.81522 elapsed seconds
+Timing for main: time 2025-12-10_05:59:00 on domain   2:    6.96124 elapsed seconds
+Timing for main: time 2025-12-10_05:59:00 on domain   1:   28.47487 elapsed seconds
+Timing for main: time 2025-12-10_05:59:06 on domain   3:    1.58994 elapsed seconds
+Timing for main: time 2025-12-10_05:59:13 on domain   3:    1.52291 elapsed seconds
+Timing for main: time 2025-12-10_05:59:20 on domain   3:    1.65622 elapsed seconds
+Timing for main: time 2025-12-10_05:59:20 on domain   2:    7.55551 elapsed seconds
+Timing for main: time 2025-12-10_05:59:26 on domain   3:    1.12104 elapsed seconds
+Timing for main: time 2025-12-10_05:59:33 on domain   3:    1.34690 elapsed seconds
+Timing for main: time 2025-12-10_05:59:40 on domain   3:    1.51022 elapsed seconds
+Timing for main: time 2025-12-10_05:59:40 on domain   2:    6.89698 elapsed seconds
+Timing for main: time 2025-12-10_05:59:46 on domain   3:    1.48368 elapsed seconds
+Timing for main: time 2025-12-10_05:59:53 on domain   3:    2.03101 elapsed seconds
+Timing for main: time 2025-12-10_06:00:00 on domain   3:    1.52589 elapsed seconds
+ mediation_integrate.G        1944 DATASET=HISTORY
+ mediation_integrate.G        1945  grid%id            3  grid%oid            2
+Timing for Writing wrfout_d03_2025-12-10_06:00:00 for domain        3:    7.08136 elapsed seconds
+Timing for main: time 2025-12-10_06:00:00 on domain   2:   15.50117 elapsed seconds
+ mediation_integrate.G        1944 DATASET=HISTORY
+ mediation_integrate.G        1945  grid%id            2  grid%oid            2
+Timing for Writing wrfout_d02_2025-12-10_06:00:00 for domain        2:    8.92339 elapsed seconds
+Timing for main: time 2025-12-10_06:00:00 on domain   1:   42.20316 elapsed seconds
+ mediation_integrate.G        1944 DATASET=HISTORY
+ mediation_integrate.G        1945  grid%id            1  grid%oid            2
+Timing for Writing wrfout_d01_2025-12-10_06:00:00 for domain        1:    7.94813 elapsed seconds
+Timing for Writing restart for domain        1:   26.59684 elapsed seconds
+Timing for Writing restart for domain        2:   30.48164 elapsed seconds
+Timing for Writing restart for domain        3:   23.62536 elapsed seconds
+d01 2025-12-10_06:00:00 wrf: SUCCESS COMPLETE WRF
+
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+-bash-4.2$ cd model
+-bash-4.2$ mkdir ARWpost
+-bash-4.2$ cd ARWpost
+-bash-4.2$ ln -sf /work/users/duydm/model/ARWpost/* .
+-bash-4.2$ unlink namelist.ARWpost
+-bash-4.2$ cp /work/users/duydm/model/ARWpost/namelist.ARWpost .
+-bash-4.2$ vi namelist.ARWpost
+  `&datetime
+ start_date = '2025-12-09_06:00:00',
+ end_date   = '2025-12-10_06:00:00',
+ interval_seconds = 21600,
+ tacc = 0,
+ debug_level = 0,
+/
+
+&io
+ !input_root_name = './wrfout_d01_2025-12-10_06:00:00*'
+ !output_root_name = './output_d01'
+ !input_root_name = './wrfout_d02_2025-12-10_06:00:00*'
+ !output_root_name = './output_d02'
+  input_root_name = './wrfout_d03_2025-12-10_06:00:00*'
+  output_root_name = './output_d03'
+
+ plot = 'all_list'
+ fields = 'height,geopt,theta,tc,tk,td,td2,rh,rh2,umet,vmet,pressure,u10m,v10m,wdir,wspd,wd10,ws10,slp,mcape,mcin,lcl,lfc,cape,cin,dbz,max_dbz,clfr'
+ mercator_defs = .true.
+/
+ split_output = .true.
+ frames_per_outfile = 2
+
+
+ plot = 'all'
+ plot = 'list'
+ plot = 'all_list'
+! Below is a list of all available diagnostics
+ fields = 'height,geopt,theta,tc,tk,td,td2,rh,rh2,umet,vmet,pressure,u10m,v10m,wdir,wspd,wd10,ws10,slp,mcape,mcin,lcl,lfc,cape,cin,dbz,max_dbz,clfr'
+                                                                                                                         
+&interp
+ interp_method = 0,
+! interp_levels = 0.25, 0.50, 0.75, 1.00, 1.25, 1.5, 1.75, 2.00, 2.25, 2.50, 2.75, 3.00, 3.25, 3.5, 3.75, 4.00, 4.25, 4.5, 4.75, 5.00, 6.00, 7.00, 8.00, 9.00, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0,
+ interp_levels = 1000.,950.,900.,850.,800.,750.,700.,650.,600.,550.,500.,450.,400.,350.,300.,250.,200.,150.,100.,75.,50.,
+/
+extrapolate = .true.
+
+ interp_method = 0,     ! 0 is model levels, -1 is nice height levels, 1 is user specified pressure/height
+
+ interp_levels = 1000.,950.,900.,850.,800.,750.,700.,650.,600.,550.,500.,450.,400.,350.,300.,250.,200.,150.,100.,
+ interp_levels = 0.25, 0.50, 0.75, 1.00, 2.00, 3.00, 4.00, 5.00, 6.00, 7.00, 8.00, 9.00, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0,`
+                      
+-bash-4.2$ vi load_thu_vien.sh
+
+`module purge
+module load grads netcdf/4.3.3.1_gnu_64 jasper/1.900.1_gnu_64 libpng/1.6.2_gnu_64 mvapich2/2.3a_hydra_gnu_64 slurm/17.11.3-2 ImageMagick/6.9.2-3_gnu_64 hdf5/1.8.15p1_gnu_64 proj/6.2.1_gnu_64`
+
+
+-bash-4.2$ source load_thu_vien.sh
+-bash-4.2$ ln -sf ../WRF/wrfout_d03_2025-12-10* .
+-bash-4.2$ ./ARWpost.exe
+
+!!!!!!!!!!!!!!!!
+  ARWpost v3.1
+!!!!!!!!!!!!!!!!
+
+FOUND the following input files:
+ ./wrfout_d03_2025-12-10_06:00:00
+
+START PROCESSING DATA
+
+ Processing  time --- 2025-12-09_06:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-09_12:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-09_18:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-10_00:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-10_06:00:00
+   Found the right date - continue
+
+DONE Processing Data
+
+CREATING .ctl file
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!  Successful completion of ARWpost  !
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+-bash-4.2$ ls
+arch            configure.arwp.backup  output_d03.ctl  wrfout_d02_2025-12-10_00:00:00  wrfout_d03_2025-12-10_03:00:00
+ARWpost.exe     fields.plt             output_d03.dat  wrfout_d02_2025-12-10_03:00:00  wrfout_d03_2025-12-10_04:00:00
+clean           load_thu_vien.sh       README          wrfout_d02_2025-12-10_06:00:00  wrfout_d03_2025-12-10_05:00:00
+compile         myLIST                 scripts         wrfout_d03_2025-12-10_00:00:00  wrfout_d03_2025-12-10_06:00:00
+configure       namelist.ARWpost       src             wrfout_d03_2025-12-10_01:00:00
+configure.arwp  nohup.out              util            wrfout_d03_2025-12-10_02:00:00
+
+
+-bash-4.2$ vi namelist.ARWpost
+ 
+/
+
+&io
+  input_root_name = './wrfout_d01_2025-12-10_06:00:00*'
+  output_root_name = './output_d01'
+ !input_root_name = './wrfout_d02_2025-12-10_06:00:00*'
+ !output_root_name = './output_d02'
+ !input_root_name = './wrfout_d03_2025-12-10_06:00:00*'
+ !output_root_name = './output_d03'
+
+
+
+-bash-4.2$ ln -sf ../WRF/wrfout_d01_2025-12-10* .
+-bash-4.2$ ./ARWpost.exe
+
+!!!!!!!!!!!!!!!!
+  ARWpost v3.1
+!!!!!!!!!!!!!!!!
+
+FOUND the following input files:
+ ./wrfout_d01_2025-12-10_06:00:00
+
+START PROCESSING DATA
+
+ Processing  time --- 2025-12-09_06:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-09_12:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-09_18:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-10_00:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-10_06:00:00
+   Found the right date - continue
+
+DONE Processing Data
+
+CREATING .ctl file
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!  Successful completion of ARWpost  !
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+-bash-4.2$ vi namelist.ARWpost
+ 
+/
+
+&io
+ !input_root_name = './wrfout_d01_2025-12-10_06:00:00*'
+ !output_root_name = './output_d01'
+  input_root_name = './wrfout_d02_2025-12-10_06:00:00*'
+  output_root_name = './output_d02'
+ !input_root_name = './wrfout_d03_2025-12-10_06:00:00*'
+ !output_root_name = './output_d03'
+
+
+
+
+-bash-4.2$ ln -sf ../WRF/wrfout_d02_2025-12-10* .
+-bash-4.2$ ./ARWpost.exe
+
+!!!!!!!!!!!!!!!!
+  ARWpost v3.1
+!!!!!!!!!!!!!!!!
+
+FOUND the following input files:
+ ./wrfout_d02_2025-12-10_06:00:00
+
+START PROCESSING DATA
+
+ Processing  time --- 2025-12-09_06:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-09_12:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-09_18:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-10_00:00:00
+   Found  2025-12-10_06:00:00
+   Date is close enough - continue
+
+ Processing  time --- 2025-12-10_06:00:00
+   Found the right date - continue
+
+DONE Processing Data
+
+CREATING .ctl file
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!  Successful completion of ARWpost  !
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+----------------------------------------------------------------------------------------
+
+download mobaxtem
+
+Last login: Wed Oct 21 15:29:37 2026 from 1.53.169.89
+-bash-4.2$ cd fahdtrqaz_K68
+-bash-4.2$ cd model
+-bash-4.2$ ls
+ARWpost  Data  WPS  WRF
+-bash-4.2$ cd ARWpost
+-bash-4.2$ ls
+
+arch                   output_d03.dat
+ARWpost.exe            README
+clean                  scripts
+compile                src
+configure              util
+configure.arwp         wrfout_d01_2025-12-10_00:00:00
+configure.arwp.backup  wrfout_d01_2025-12-10_06:00:00
+fields.plt             wrfout_d02_2025-12-10_00:00:00
+load_thu_vien.sh       wrfout_d02_2025-12-10_03:00:00
+myLIST                 wrfout_d02_2025-12-10_06:00:00
+namelist.ARWpost       wrfout_d03_2025-12-10_00:00:00
+nohup.out              wrfout_d03_2025-12-10_01:00:00
+output_d01.ctl         wrfout_d03_2025-12-10_02:00:00
+output_d01.dat         wrfout_d03_2025-12-10_03:00:00
+output_d02.ctl         wrfout_d03_2025-12-10_04:00:00
+output_d02.dat         wrfout_d03_2025-12-10_05:00:00
+output_d03.ctl         wrfout_d03_2025-12-10_06:00:00
+
+-bash-4.2$ module load
+-bash-4.2$ module load grads
+-bash-4.2$ grads
+
+Grid Analysis and Display System (GrADS) Version 2.2.0
+Copyright (C) 1988-2017 by George Mason University
+GrADS comes with ABSOLUTELY NO WARRANTY
+See file COPYRIGHT for more information
+
+Config: v2.2.0 little-endian readline grib2 netcdf hdf4-sds hdf5 opendap-grids,stn geotiff shapefile
+Issue 'q config' and 'q gxconfig' commands for more detailed configuration information
+Landscape mode? ('n' for portrait):
+GX Package Initialization: Size = 11 8.5
+
+
+ga-> open output_d01.ctl
+Scanning description file:  output_d01.ctl
+Data file output_d01.dat is open as file 1
+LON set to 98.6577 113.01
+LAT set to 13.1599 28.4644
+LEV set to 1 1
+Time values set: 2025:12:9:6 2025:12:9:6
+E set to 1 1
+
+
+ga-> q file
+File 1 : OUTPUT FROM WRF V4.3.3 MODEL
+  Descriptor: output_d01.ctl
+  Binary: output_d01.dat
+  Type = Gridded
+  Xsize = 125  Ysize = 143  Zsize = 50  Tsize = 5  Esize = 1
+  Number of Variables = 150
+     xlat  1  0  LATITUDE, SOUTH IS NEGATIVE (degree_north)
+     xlong  1  0  LONGITUDE, WEST IS NEGATIVE (degree_east)
+     lu_index  1  0  LAND USE CATEGORY (-)
+     var_sso  1  0  variance of subgrid-scale orography (m2)
+     u  50  0  x-wind component (m s-1)
+     v  50  0  y-wind component (m s-1)
+     w  50  0  z-wind component (m s-1)
+     ph  50  0  perturbation geopotential (m2 s-2)
+     phb  50  0  base-state geopotential (m2 s-2)
+     t  50  0  perturbation potential temperature theta-t0 (K)
+     thm  50  0  either 1) pert moist pot temp=(1+Rv/Rd Qv)*(theta)-T0, or 2) pert dry pot temp=t (K)
+     mu  1  0  perturbation dry air mass in column (Pa)
+     mub  1  0  base state dry air mass in column (Pa)
+     nest_pos  1  0  - (-)
+     p  50  0  perturbation pressure (Pa)
+     pb  50  0  BASE STATE PRESSURE (Pa)
+     p_hyd  50  0  hydrostatic pressure (Pa)
+     q2  1  0  QV at 2 M (kg kg-1)
+     t2  1  0  TEMP at 2 M (K)
+     th2  1  0  POT TEMP at 2 M (K)
+     psfc  1  0  SFC PRESSURE (Pa)
+     u10  1  0  U at 10 M (m s-1)
+     v10  1  0  V at 10 M (m s-1)
+     area2d  1  0  Horizontal grid cell area, using dx, dy, and map factors (m2)
+     dx2d  1  0  Horizontal grid distance: sqrt(area2d) (m)
+     qvapor  50  0  Water vapor mixing ratio (kg kg-1)
+     qcloud  50  0  Cloud water mixing ratio (kg kg-1)
+     qrain  50  0  Rain water mixing ratio (kg kg-1)
+     qice  50  0  Ice mixing ratio (kg kg-1)
+     qsnow  50  0  Snow mixing ratio (kg kg-1)
+     qgraup  50  0  Graupel mixing ratio (kg kg-1)
+     shdmax  1  0  ANNUAL MAX VEG FRACTION (-)
+     shdmin  1  0  ANNUAL MIN VEG FRACTION (-)
+     snoalb  1  0  ANNUAL MAX SNOW ALBEDO IN FRACTION (-)
+     tslb  5  0  SOIL TEMPERATURE (K)
+     smois  5  0  SOIL MOISTURE (m3 m-3)
+     sh2o  5  0  SOIL LIQUID WATER (m3 m-3)
+     seaice  1  0  SEA ICE FLAG (-)
+     xicem  1  0  SEA ICE FLAG (PREVIOUS STEP) (-)
+     sfroff  1  0  SURFACE RUNOFF (mm)
+     udroff  1  0  UNDERGROUND RUNOFF (mm)
+     ivgtyp  1  0  DOMINANT VEGETATION CATEGORY (-)
+     isltyp  1  0  DOMINANT SOIL CATEGORY (-)
+     vegfra  1  0  VEGETATION FRACTION (-)
+     grdflx  1  0  GROUND HEAT FLUX (W m-2)
+     acgrdflx  1  0  ACCUMULATED GROUND HEAT FLUX (J m-2)
+     acsnom  1  0  ACCUMULATED MELTED SNOW (kg m-2)
+     snow  1  0  SNOW WATER EQUIVALENT (kg m-2)
+     snowh  1  0  PHYSICAL SNOW DEPTH (m)
+     canwat  1  0  CANOPY WATER (kg m-2)
+     sstsk  1  0  SKIN SEA SURFACE TEMPERATURE (K)
+     coszen  1  0  COS of SOLAR ZENITH ANGLE (dimensionless)
+     lai  1  0  LEAF AREA INDEX (m-2/m-2)
+     dtaux3d  50  0  LOCAL U GWDO STRESS (m s-1)
+     dtauy3d  50  0  LOCAL V GWDO STRESS (m s-1)
+     dusfcg  1  0  COLUMN-INTEGRATED U GWDO STRESS (Pa m s-1)
+     dvsfcg  1  0  COLUMN-INTEGRATED V GWDO STRESS (Pa m s-1)
+     var  1  0  OROGRAPHIC VARIANCE (-)
+     con  1  0  OROGRAPHIC CONVEXITY (-)
+     oa1  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     oa2  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     oa3  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     oa4  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     ol1  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     ol2  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     ol3  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     ol4  1  0  OROGRAPHIC DIRECTION ASYMMETRY FUNCTION (-)
+     mapfac_m  1  0  Map scale factor on mass grid (-)
+     mapfac_mx  1  0  Map scale factor on mass grid, x direction (-)
+     mapfac_my  1  0  Map scale factor on mass grid, y direction (-)
+     mf_vx_inv  1  0  Inverse map scale factor on v-grid, x direction (-)
+     f  1  0  Coriolis sine latitude term (s-1)
+     e  1  0  Coriolis cosine latitude term (s-1)
+     sinalpha  1  0  Local sine of map rotation (-)
+     cosalpha  1  0  Local cosine of map rotation (-)
+     hgt  1  0  Terrain Height (m)
+     tsk  1  0  SURFACE SKIN TEMPERATURE (K)
+     rainc  1  0  ACCUMULATED TOTAL CUMULUS PRECIPITATION (mm)
+     rainsh  1  0  ACCUMULATED SHALLOW CUMULUS PRECIPITATION (mm)
+     rainnc  1  0  ACCUMULATED TOTAL GRID SCALE PRECIPITATION (mm)
+     snownc  1  0  ACCUMULATED TOTAL GRID SCALE SNOW AND ICE (mm)
+     graupelnc  1  0  ACCUMULATED TOTAL GRID SCALE GRAUPEL (mm)
+     hailnc  1  0  ACCUMULATED TOTAL GRID SCALE HAIL (mm)
+     refl_10cm  50  0  Radar reflectivity (lamda = 10 cm) (dBZ)
+     cldfra  50  0  CLOUD FRACTION (-)
+     swdown  1  0  DOWNWARD SHORT WAVE FLUX AT GROUND SURFACE (W m-2)
+     glw  1  0  DOWNWARD LONG WAVE FLUX AT GROUND SURFACE (W m-2)
+     swnorm  1  0  NORMAL SHORT WAVE FLUX AT GROUND SURFACE (SLOPE-DEPENDENT) (W m-2)
+     olr  1  0  TOA OUTGOING LONG WAVE (W m-2)
+     albedo  1  0  ALBEDO (-)
+     clat  1  0  COMPUTATIONAL GRID LATITUDE, SOUTH IS NEGATIVE (degree_north)
+     albbck  1  0  BACKGROUND ALBEDO (-)
+     emiss  1  0  SURFACE EMISSIVITY (-)
+     noahres  1  0  RESIDUAL OF THE NOAH SURFACE ENERGY BUDGET (W m{-2})
+     tmn  1  0  SOIL TEMPERATURE AT LOWER BOUNDARY (K)
+     xland  1  0  LAND MASK (1 FOR LAND, 2 FOR WATER) (-)
+     ust  1  0  U* IN SIMILARITY THEORY (m s-1)
+     pblh  1  0  PBL HEIGHT (m)
+     hfx  1  0  UPWARD HEAT FLUX AT THE SURFACE (W m-2)
+     qfx  1  0  UPWARD MOISTURE FLUX AT THE SURFACE (kg m-2 s-1)
+     lh  1  0  LATENT HEAT FLUX AT THE SURFACE (W m-2)
+     achfx  1  0  ACCUMULATED UPWARD HEAT FLUX AT THE SURFACE (J m-2)
+     aclhf  1  0  ACCUMULATED UPWARD LATENT HEAT FLUX AT THE SURFACE (J m-2)
+     snowc  1  0  FLAG INDICATING SNOW COVERAGE (1 FOR SNOW COVER) (-)
+     sr  1  0  fraction of frozen precipitation (-)
+     wspd10max  1  0  WIND SPD MAX 10 M (m s-1)
+     w_up_max  1  0  MAX Z-WIND UPDRAFT (m s-1)
+     w_dn_max  1  0  MAX Z-WIND DOWNDRAFT (m s-1)
+     refd_max  1  0  MAX DERIVED RADAR REFL (dbZ)
+     up_heli_ma  1  0  MAX UPDRAFT HELICITY (m2 s-2)
+     w_mean  1  0  HOURLY MEAN Z-WIND (m s-1)
+     grpl_max  1  0  MAX COL INT GRAUPEL (kg m-2)
+     hail_maxk1  1  0  MAX HAIL DIAMETER K=1 (m)
+     hail_max2d  1  0  MAX HAIL DIAMETER ENTIRE COLUMN (m)
+     pcb  1  0  base state dry air mass in column (Pa)
+     pc  1  0  perturbation dry air mass in column (Pa)
+     landmask  1  0  LAND MASK (1 FOR LAND, 0 FOR WATER) (-)
+     lakemask  1  0  LAKE MASK (1 FOR LAKE, 0 FOR NON-LAKE) (-)
+     sst  1  0  SEA SURFACE TEMPERATURE (K)
+     sst_input  1  0  SEA SURFACE TEMPERATURE FROM WRFLOWINPUT FILE (K)
+     pressure  50  0  Model pressure (hPa)
+     geopt  50  0  Geopotential (m2/s2)
+     height  50  0  Model height (km)
+     tk  50  0  Temperature (K)
+     tc  50  0  Temperature (C)
+     theta  50  0  Potential Temperature (K)
+     td  50  0  Dewpoint Temperature (C)
+     td2  1  0  Dewpoint Temperature at 2m (C)
+     rh  50  0  Relative Humidity (%)
+     clflo  1  0  Low Cloud Fraction (%)
+     clfmi  1  0  Mid Cloud Fraction (%)
+     clfhi  1  0  High Cloud Fraction (%)
+     rh2  1  0  Relative Humidity at 2m (%)
+     wspd  50  0  Wind Speed (m s-1)
+     wdir  50  0  Wind Direction (Degrees)
+     ws10  1  0  Wind Speed at 10 M (m s-1)
+     wd10  1  0  Wind Direction at 10 M (Degrees)
+     umet  50  0  Rotated wind component (m s-1)
+     vmet  50  0  Rotated wind component (m s-1)
+     u10m  1  0  Rotated wind component (m s-1)
+     v10m  1  0  Rotated wind component (m s-1)
+     slp  1  0  Sea Levelp Pressure (hPa)
+     dbz  50  0  Reflectivity (-)
+     max_dbz  1  0  Max Reflectivity (-)
+     cape  50  0  CAPE (J/kg)
+     cin  50  0  CIN (J/kg)
+     mcape  1  0  MCAPE (J/kg)
+     mcin  1  0  MCIN (J/kg)
+     lcl  1  0  LCL (meters AGL)
+     lfc  1  0  LFC (meters AGL)
+
