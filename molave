@@ -1,0 +1,782 @@
+mkdir hann_k68
+cd hann_K68
+mkdir WRF
+mkdir WPS
+cd WPs
+ln -fs ~/WRF_ARW/Build_WRF/WPS/* .
+ls   (geogrid.exe - tạo địa hình , ungrib.exe - extract số liệu mô hình toàn cầu về format WRF , metgrid.exe - tổng hợp 2 cái trên)
+rm namelist.wps
+pwd
+cp ~/WRF_ARW/Build_WRF/WPS/namelist.wps .
+ls
+
+vi namelist.wps
+&share
+ wrf_core             = 'ARW'
+ max_dom              = 2
+ start_date           = '2020-10-24_00:00:00', '2020-10-24_00:00:00'
+ end_date             = '2020-10-29_00:00:00', '2020-10-29_00:00:00'
+ interval_seconds     = 10800
+ io_form_geogrid      = 2
+ debug_level          = 0
+/
+
+&geogrid
+ parent_id            = 1, 1
+ parent_grid_ratio    = 1, 3
+ i_parent_start       = 1, 40
+ j_parent_start       = 1, 78
+ e_we                 = 384, 391
+ e_sn                 = 327, 391
+ geog_data_res        = 'default', 'default'
+ dx                   = 12000
+ dy                   = 12000
+ map_proj             = 'mercator'
+ ref_lat              = 18.722
+ ref_lon              = 117.334
+ truelat1             = 17.753
+:wq
+
+xem miền tính đã đủ đẹp chưa:
+source ~/WRF_ARW/Build_WRF/source_before_run
+để vẽ được hình:
+ncl util/plotgrids_new.ncl
+-> hiện ra miền tính
+
+./geogrid.exe
+source ~/WRF_ARW/Build_WRF/source_before_run
+./geogrid.exe
+
+!số liệu dự báo mô hình toàn cầu(GFS MỸ 0,25 ĐỘ KINH VĨ, ECMWWF CHÂU ÂU), mình dùng GFS
+vào web tải 0,25 độ, chọn dòng đầu cột bên phải
+
+cd ../
+ls
+mkdir Data
+ls
+cd Data 
+ls
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201029/gfs.0p25.2020102900.f000.grib2
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102400.f000.grib2 
+  wget wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102406.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102412.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102418.f000.grib2 
+
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102500.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102506.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102512.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102518.f000.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102600.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102606.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102612.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102618.f000.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102700.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102706.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102712.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102718.f000.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102800.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102806.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102812.f000.grib2 
+  wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102818.f000.grib2 
+
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102400.f003.grib2 
+ wget  https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102406.f003.grib2 
+ wget  https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102412.f003.grib2 
+ wget  https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201024/gfs.0p25.2020102418.f003.grib2 
+ wget  https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102500.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102506.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102512.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201025/gfs.0p25.2020102518.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102600.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102606.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102612.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201026/gfs.0p25.2020102618.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102700.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102706.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102712.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201027/gfs.0p25.2020102718.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102800.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102806.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102812.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201028/gfs.0p25.2020102818.f003.grib2 
+wget https://osdf-director.osg-htc.org/ncar/gdex/d084001/2020/20201029/gfs.0p25.2020102900.f003.grib2 
+
+tải dữ liệu SST trong ERA5 về máy và kéo thả vào mục Data
+Mục	         Chọn
+Variable	Sea surface temperature
+Year / Month	2020 / October
+Day	        24, 25, 26, 27, 28, 29
+Time	        00, 03, 06, 09, 12, 15, 18, 21 (tick đủ 8 mốc)
+Area	        N 40, W 90, S -5, E 145
+Format	        GRIB
+
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+
+Bước 1: link Vtable phù hợp số liệu toàn cầu
+cd ../WPS/
+rm -f GRIBFILE.*
+./link_grib.csh ../Data/gfs.0p25.202010*.f000.grib2 ../Data/gfs.0p25.202010*.f003.grib2 .
+cp ungrib/Variable_Tables/Vtable.GFS Vtable
+ls -lh Vtable
+
+vi namelist.wps
+   'start_date:  2020-10-24 00 00 00, 2020-10-24 00 00 00,
+    end_date:   2020-10-29 00 00 00, 2020-10-29 00 00 00,'
+sửa prefix = 'SST' và fg_name = 'FILE','SST'
+:wq
+
+chạy trong thư mục
+cat > Vtable.ERA5SST << 'EOF'
+GRIB1| Level| From |  To  | metgrid  | metgrid | metgrid                                  |GRIB2|GRIB2|GRIB2|GRIB2|
+Param| Type |Level1|Level2| Name     | Units   | Description                              |Discp|Catgy|Param|Level|
+-----+------+------+------+----------+---------+------------------------------------------+-----------------------+
+  34 |   1  |   0  |      | SST      | K       | Sea-Surface Temperature                  |  10 |  3  |  0  |   1 |
+-----+------+------+------+----------+---------+------------------------------------------+-----------------------+
+EOF
+ln -sf Vtable.ERA5SST Vtable
+rm -f SST:*
+./ungrib.exe
+
+ls
+./metgrid.exe
+ls
+cd ../
+ls
+pwd
+/worrk....//WRF/
+ln -fs ~/WRF_ARW/Build_WRF/WRF/test/em_real/* .
+ls
+
+vi namelist.input
+&time_control
+ run_days                 = 5,
+ run_hours                = 0,
+ run_minutes              = 0,
+ run_seconds              = 0,
+ start_year               = 2020, 2020,
+ start_month              = 10,   10,
+ start_day                = 24,   24,
+ start_hour               = 0,    0,
+ end_year                 = 2020, 2020,
+ end_month                = 10,   10,
+ end_day                  = 29,   29,
+ end_hour                 = 0,    0,
+ interval_seconds         = 10800,
+ input_from_file          = .true., .true.,
+ history_interval         = 180,  60,
+ frames_per_outfile       = 1,    1,
+ restart                  = .false.,
+ restart_interval         = 1440,
+ io_form_history          = 2,
+ io_form_restart          = 2,
+ io_form_input            = 2,
+ io_form_boundary         = 2,
+ auxinput4_inname         = "wrflowinp_d<domain>",
+ auxinput4_interval       = 180, 180,
+ io_form_auxinput4        = 2,
+/
+
+&domains
+ time_step                = 60,
+ time_step_fract_num      = 0,
+ time_step_fract_den      = 1,
+ max_dom                  = 2,
+ e_we                     = 384, 391,
+ e_sn                     = 327, 391,
+ e_vert                   = 51,  51,
+ p_top_requested          = 5000,
+ num_metgrid_levels       = 34,
+ num_metgrid_soil_levels  = 4,
+ dx                       = 12000, 4000,
+ dy                       = 12000, 4000,
+ grid_id                  = 1, 2,
+ parent_id                = 1, 1,
+ i_parent_start           = 1, 40,
+ j_parent_start           = 1, 48,
+ parent_grid_ratio        = 1, 3,
+ parent_time_step_ratio   = 1, 3,
+ feedback                 = 1,
+ smooth_option            = 0,
+/
+
+&physics
+ mp_physics               = 6,    6,
+ cu_physics               = 1,    0,
+ ra_lw_physics            = 4,    4,
+ ra_sw_physics            = 4,    4,
+ radt                     = 12,   12,
+ num_land_cat             = 21,
+ surface_input_source     = 1,
+ sf_urban_physics         = 0, 0,
+ sf_sfclay_physics        = 1,    1,
+ sf_surface_physics       = 2,    2,
+ bl_pbl_physics           = 1,    1,
+ bldt                     = 0,    0,
+ cudt                     = 0,    0,
+ sst_update               = 1
+/
+
+./real.exe
+tail rsl.out.0000
+
+cd ..
+cd WRF
+Tại thư mục WRF, link tất cả các file met_em từ WPS sang: ln -sf ../WPS/met_em.d0* .
+
+vi submit.sh 
+#SBATCH --job-name=hann_k68
+#SBATCH --time=120:00:00
+#SBATCH -n 8
+#SBATCH --output=twin.out
+#SBATCH --error=twin.err
+echo "running wrf"
+ulimit -s unlimited
+ulimit -l unlimited
+mpirun -np $SLURM_NTASKS ./real.exe
+mpirun -np $SLURM_NTASKS ./wrf.exe
+# cleaning
+#rm -f *.exe *.TBL *DATA* ozone* *.tbl grib* co2_trans*
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+sbatch submit.sh
+qstat -a
+tail -n 30 rsl.error.0000 (kiểm tra lỗi)
+tail rsl.out.0000 (kiểm tra tiến trình chạy)
+
+cd ARWpost
+ln -fs ~/WRF_ARW/Build_WRF/ARWpost/* .
+rm namelist.ARWpost
+cp ~/WRF_ARW/Build_WRF/ARWpost/namelist.ARWpost .
+vi namelist.ARWpost
+
+start_date           = '2020-10-24_00:00:00', '2020-10-24_00:00:00'
+ end_date             = '2020-10-29_00:00:00', '2020-10-29_00:00:00'
+
+&io
+input_root_name = '/work/users/sinhvien/hann_k68/model/WRF_run_02/wrfout_d01_2020-*'
+output_root_name = './molave_d01'
+plot = 'all_list'
+fields = 'height,pressure,slp,tc,td,rh,umet,vmet,u10m,v10m,ws10,dbz,max_dbz,cape,mcape'
+mercator_defs = .true.
+/
+
+&interp
+interp_method = 1
+interp_levels =  1000.,975.,950.,925.,900.,875.,850.,825.,800.,775.,750.,700.,650.,600.,550.,500.,450.,400.,350.,300.,250.,225.,200.,175.,150.,125.,100.,
+/
+:wq
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+./ARWpost.exe
+
+--------------------------------------------------------
+-bash-4.2$ mkdir images
+-bash-4.2$ ls
+ARWpost  Data  images  WPS  WPS_02  WRF_run_01  WRF_run_02
+-bash-4.2$ cd images
+-bash-4.2$ mkdir -p real_surf plevels rain zlevels cross_z
+-bash-4.2$ ls
+cross_z  plevels  rain  real_surf  zlevels
+
+--------------------------------------------------------
+ls scripts/                        !Trường khí áp mực biển và gió 10 m
+cp scripts/real_surf.gs .
+vi real_surf.gs
+
+'reinit'
+'open molave_d01.ctl'        (sửa)
+
+** need input data on model levels
+
+'set mpdset hires'
+'set display color white'
+'run rgbset.gs'
+
+*say 'Create gif images as well (1=yes ; 0=no)'
+say 'Create PNG images as well (1=yes ; 0=no)'
+pull ans
+*frame = 1
+
+'q file'
+rec=sublin(result,5)
+_endtime=subwrd(rec,12)
+
+runscript = 1
+dis_t = 1
+
+while(runscript)
+'set t ' dis_t
+'q dims'
+rec=sublin(result,5)
+_analysis=subwrd(rec,6)
+say 'Time is ' _analysis
+
+                          xóa 'define tf=(40+tc)*9/5-40'
+'c'
+'set grads off'
+'set gxout shaded'
+'set clevs 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40'
+'set ccols 0 51 53 55 57 58 59 49 47 45 39 37 36 34 22 23 24 25 27 29 29 29'
+'set z 1'
+'d tc'  (sửa)
+'set gxout contour'
+'set ccolor 1'
+'set cthick 7'
+'set cint 4'
+'d slp'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 2.7 8.35 Surface T (C, color), SLP (hPa)'   (sửa)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+'run scripts/cbar.gs'
+
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/real_surf/'_analysis'.png png' (thêm)
+*'printim realp'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+
+if ( dis_t=_endtime )
+ runscript=0
+endif
+dis_t = dis_t + 1
+endwhile
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+grads
+
+ga-> run real_surf.gs
+1                         (CHẠY ỔN)
+---------------------------------------------------------
+ls scripst/                         !Trường khí tượng các mực áp suất
+cp scripts/plevels.gs .
+vi plevels.gs
+
+'reinit'
+'open molave_d01.ctl'       (sửa)
+
+** Need input data on p levels
+
+'set mpdset hires'
+'set display color white'
+'run rgbset.gs'
+
+*say 'Create gif images as well (1=yes ; 0=no)'
+say 'Create PNG images as well (1=yes ; 0=no)'
+pull ans
+*frame = 1
+
+'q file'
+rec=sublin(result,5)
+_endtime=subwrd(rec,12)
+_endlev=subwrd(rec,9)
+
+runscript = 1
+dis_t = 1
+
+while(runscript)
+dis_z = 1
+'set t ' dis_t
+'q dims'
+rec=sublin(result,5)
+_analysis=subwrd(rec,6)
+say 'Time is ' _analysis
+
+runlevel = 1
+while(runlevel)
+'set z ' dis_z
+'q dims'
+rec=sublin(result,4)
+newz=subwrd(rec,6)
+say 'Level is ' newz
+
+** Looking for 850 mb  data
+if (newz=850)
+say 'Plotting 850 mb data'
+'c'
+'set grads off'
+'set gxout shaded'
+'set clevs 10 20 30 40 50 60 70 80 90 100'
+'set ccols 0 0 0  0 33 34 35 36 37 38  39'
+'d rh'
+'set gxout contour'
+'set ccolor 4'
+'set cthick 6'
+'set cint 30'    (sửa)
+'d height*1000'     (sửa)
+'set ccolor 02'
+'set cthick 6'
+'set cint 2'     (sửa)
+'d tc'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 1.7 8.35 ' newz ' mb Height (m,blue), T(C,red), RH(%,color)'  (sửa)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+'run cbar.gs'
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/plevels/'_analysis'_'newz'hPa.png png'  (thêm)
+*'printim realp'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+** Looking for 700 mb  data
+if (newz=700)
+say 'Plotting 700 mb data'
+'c'
+'set grads off'
+'set ccolor 4'
+'set cthick 6'
+'set cint 30'   (sửa)
+'d height*1000'   (sửa)
+'set ccolor 2'
+'set cthick 6'
+'set cint 2'    (sửa)
+'d tc'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 2.7 8.35 ' newz ' mb Height (m,blue), T(C,red)'   (sửa)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/plevels/'_analysis'_'newz'hPa.png png' (thêm)
+*'printim realp'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+** Looking for 500 mb  data
+if (newz=500)
+say 'Plotting 500 mb data'
+'c'
+'set grads off'
+'set ccolor 4'
+'set cthick 6'
+'set cint 60'     (sửa)
+'d height*1000'   (sửa)
+'set ccolor 2'
+'set cthick 6'
+'set cint 2'    (sửa)
+'d tc'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 2.7 8.35 ' newz ' mb Height (m,blue), T(C,red)'    (sửa)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/plevels/'_analysis'_'newz'hPa.png png' (thêm)
+*'printim realp'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+** Looking for 200 mb  data
+if (newz=200)
+say 'Plotting 200 mb data'
+'c'
+'set grads off'
+'define wspd=(sqrt(umet*umet+ vmet*vmet))'    (sửa)
+'set gxout contour'
+'set ccolor 4'
+'set cthick 6'
+'set cint 120'   (sửa)
+'d height*1000'   (sửa)
+'set ccolor 3'
+'set cthick 6'
+'set cint 10'     (sửa)
+'d wspd'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 1.7 8.35 ' newz ' mb Height (m,blue), Wind Speed(m/sec,green)'   (sửa)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/plevels/'_analysis'_'newz'hPa.png png'  (thêm)
+*'printim realp'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+if ( dis_z=_endlev )
+ runlevel=0
+endif
+dis_z = dis_z + 1
+endwhile
+
+if ( dis_t=_endtime )
+ runscript=0
+endif
+dis_t = dis_t + 1
+endwhile
+
+:wq 
+source ~/WRF_ARW/Build_WRF/source_before_run
+grads 
+ga-> run plevels.gs 
+1                             (CHẠY ỔN)
+----------------------------------------------------------
+cp scripts/rain.gs                   !Trường lượng mưa
+vi rain.gs
+open molave_d01
+*say 'Create gif images as well (1=yes ; 0=no)'
+say 'Create PNG images as well (1=yes ; 0=no)'   (thêm)
+
+'printim /work/users/sinhvien/hann_k68/model/images/rain/'_analysis'.png png' (thêm)
+*'printim realp'frame'.gif gif '
+*frame=frame+1
+*pull dummy
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+grads
+
+ga-> run rain.gs
+1                             (CHẠY ỔN)
+----------------------------------------------------------
+cp scripts/cross_z.gs                !Mặt cắt thẳng đứng qua tâm bão
+vi cross_z.gs
+open molave_d01
+*say 'Create gif images as well (1=yes ; 0=no)'
+say 'Create PNG images as well (1=yes ; 0=no)'
+
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/cross_z/'_analysis'_EW.png png'
+endif
+*'printim crossEW'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/cross_z/'_analysis'_NS.png png'
+*'printim crossNS'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+:wq
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+grads
+
+ga-> run cross_z.gs
+1                             (CHẠY ỔN)
+----------------------------------------------------------
+cp scripts/zlevels.gs                 !Trường khí tượng theo độ cao
+vi zlevels.gs
+
+'reinit'
+'open molave_d01.ctl'              (sửa)
+
+** need input data on height levels
+
+'set mpdset hires'
+'set display color white'
+'run rgbset.gs'
+
+*say 'Create gif images as well (1=yes ; 0=no)'
+say 'Create PNG images as well (1=yes ; 0=no)'
+pull ans
+*frame = 1
+
+'q file'
+rec=sublin(result,5)
+_endtime=subwrd(rec,12)
+_endlev=subwrd(rec,9)
+
+runscript = 1
+dis_t = 1
+
+while(runscript)
+dis_z = 1
+'set t ' dis_t
+'q dims'
+rec=sublin(result,5)
+_analysis=subwrd(rec,6)
+say 'Time is ' _analysis
+
+runlevel = 1
+while(runlevel)
+'set z ' dis_z
+'q dims'
+rec=sublin(result,4)
+newz=subwrd(rec,6)
+say 'Level is ' newz
+
+** Looking for 850 hPa data
+if (newz=850)              (sửa)
+say 'Plotting'
+'c'
+'set grads off'
+'set gxout shaded'
+'set clevs 10 20 30 40 50 60 70 80 90 100'
+'set ccols 0 0 0  0 33 34 35 36 37 38  39'
+'d rh'
+'set gxout contour'
+'set ccolor 4'
+'set cthick 6'
+'set cint 30'      (sửa)
+'d height*1000'    (sửa)
+'set ccolor 2'
+'set cthick 6'
+'set cint 30'      (sửa)
+'d tc'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 2.7 8.35  Height (m,blue), T(C,red), RH(color)'
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+'draw string 1.5 8.0 ' newz ' hPa'      (sửa)
+'run cbar.gs'
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/zlevels/'_analysis'_'newz'hPa.png png' (thêm)
+*'printim realz'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+** Looking for 700 hPa data
+if (newz=700)     (sửa)
+say 'Plotting'
+'c'
+'set grads off'   (thêm)
+'set gxout shaded'   (thêm)
+'set clevs 10 20 30 40 50 60 70 80 90 100'   (thêm)
+'set ccols 0 0 0  0 33 34 35 36 37 38 39'   (thêm)
+'d rh'   (thêm)
+'set gxout contour'   (thêm)
+'set ccolor 4'
+'set cthick 6'
+'set cint 30'      (sửa)
+'d height*1000'    (sửa)
+'set ccolor 2'
+'set cthick 6'
+'set cint 30'    (sửa)
+'d tc'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 3.7 8.35  Height (m,blue), T(C,red),RH(color)'   (thêm)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+'draw string 1.5 8.0 ' newz ' hPa'    (sửa)
+'run cbar.gs'   (thêm)
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/zlevels/'_analysis'_'newz'hPa.png png'  (thêm)
+*'printim realz'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+** Looking for 500 hPa data
+if (newz=500)    (sửa)
+say 'Plotting'
+'c'
+'set grads off'   (thêm)
+'set gxout shaded'   (thêm)
+'set clevs 10 20 30 40 50 60 70 80 90 100'   (thêm)
+'set ccols 0 0 0  0 33 34 35 36 37 38 39'   (thêm)
+'d rh'   (thêm)
+'set gxout contour'   (thêm)
+'set ccolor 4'
+'set cthick 6'
+'set cint 30'    (sửa)
+'d height*1000'    (sửa)
+'set ccolor 2'
+'set cthick 6'
+'set cint 30'    (sửa)
+'d tc'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 3.7 8.35  Height (m,blue), T(C,red), RH(color)'   (thêm)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+'draw string 1.5 8.0 ' newz ' hPa'    (sửa)
+'run cbar.gs'   (thêm)
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/zlevels/'_analysis'_'newz'hPa.png png'  (thêm)
+*'printim realz'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+** Looking for 200 hPa data
+if (newz=200)    (sửa)
+say 'Plotting'
+'c'
+'set grads off'   (thêm)
+'set gxout shaded'   (thêm)
+'set clevs 10 20 30 40 50 60 70 80 90 100'   (thêm)
+'set ccols 0 0 0  0 33 34 35 36 37 38 39'   (thêm)
+'d rh'   (thêm)
+'set gxout contour'   (thêm)
+'set ccolor 4'
+'set cthick 6'
+'set cint 30'    (sửa)
+'d height*1000'    (sửa)
+'set ccolor 2'
+'set cthick 6'
+'set cint 30'    (sửa)
+'d tc'
+'set strsiz .2'
+'set string 1 l 6'
+'draw string 3.7 8.35  Height (m,blue), T(C,red), RH(color)'   (thêm)
+'set strsiz .15'
+'set string 1 l 3'
+'draw string 7.5 8.0 ' _analysis
+'draw string 1.5 8.0 ' newz ' hPa'    (sửa)
+'run cbar.gs'   (thêm)
+if(ans)
+'printim /work/users/sinhvien/hann_k68/model/images/zlevels/'_analysis'_'newz'hPa.png png'   (thêm)
+*'printim realz'frame'.gif gif '
+*frame=frame+1
+endif
+*pull dummy
+endif
+
+if ( dis_z=_endlev )
+ runlevel=0
+endif
+dis_z = dis_z + 1
+endwhile
+
+if ( dis_t=_endtime )
+ runscript=0
+endif
+dis_t = dis_t + 1
+endwhile
+
+:wq
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+grads
+
+ga-> run zlevels.gs
+1                            (CHẠY ỔN)
+------------------------------------------------------------------
+cp scripts/skew.gs                    !Giản đồ nhiệt động Skew-T
+vi skew.gs
+open molave_d01
+
+source ~/WRF_ARW/Build_WRF/source_before_run
+grads
+
+ga-> run skew.gs
+1                             (Chạy ổn)
+-----------------------------------------------------------------
